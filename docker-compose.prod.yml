@@ -1,0 +1,9 @@
+services:
+  stirling-pdf:
+    networks:
+      - default
+      - dokploy-network
+
+networks:
+  dokploy-network:
+    external: true
