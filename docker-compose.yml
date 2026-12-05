@@ -22,6 +22,8 @@ services:
       - SYSTEM_ENABLEANALYTICS=false
       # /storage is not persisted: turn the feature off rather than lose files on redeploy.
       - STORAGE_ENABLED=false
+      # SMTP itself is set in the admin UI (settings.yml); the setup screen has no invite toggle.
+      - MAIL_ENABLEINVITES=true
       # Heap dumps would land in /configs and bloat the volume backups.
       - JAVA_CUSTOM_OPTS=-XX:-HeapDumpOnOutOfMemoryError
       - TZ=Europe/Brussels

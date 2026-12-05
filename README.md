@@ -12,6 +12,10 @@ redact, forms. Runs on the Pi via Dokploy.
 - Server-side file storage is **off** (`STORAGE_ENABLED=false`): upload, process,
   download, nothing kept. Shared signing (sending a document to others) needs it, so it is
   off too.
+- Email: SMTP is configured in the admin UI (first-login setup screen; Gmail
+  `smtp.gmail.com:587`, app password), stored in `/configs/settings.yml`. Invites by email
+  are forced on in compose (`MAIL_ENABLEINVITES=true`) since the UI doesn't expose them.
+  Env vars override the UI: don't add other `MAIL_*` vars unless moving SMTP to compose.
 
 ## Setup
 
