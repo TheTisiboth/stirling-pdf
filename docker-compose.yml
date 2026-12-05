@@ -1,0 +1,37 @@
+services:
+  stirling-pdf:
+    image: stirlingtools/stirling-pdf:3.5.0
+    container_name: stirling-pdf
+    restart: unless-stopped
+    # No published host port: Traefik reaches 8080 over dokploy-network.
+    # Publishing would expose the login over plain HTTP on the LAN.
+    expose:
+      - "8080"
+    # The JVM sizes its heap from this limit (see /scripts/init-without-ocr.sh).
+    mem_limit: ${MEM_LIMIT:-3g}
+    volumes:
+      - stirling_configs:/configs
+    environment:
+      - SECURITY_ENABLELOGIN=true
+      # Only read on first start, while the user DB is empty.
+      - SECURITY_INITIALLOGIN_USERNAME=${SECURITY_INITIALLOGIN_USERNAME}
+      - SECURITY_INITIALLOGIN_PASSWORD=${SECURITY_INITIALLOGIN_PASSWORD}
+      - SYSTEM_BACKENDURL=${PUBLIC_URL}
+      - SYSTEM_FRONTENDURL=${PUBLIC_URL}
+      - SYSTEM_DEFAULTLOCALE=en-GB
+      - SYSTEM_ENABLEANALYTICS=false
+      # /storage is not persisted: turn the feature off rather than lose files on redeploy.
+      - STORAGE_ENABLED=false
+      # Heap dumps would land in /configs and bloat the volume backups.
+      - JAVA_CUSTOM_OPTS=-XX:-HeapDumpOnOutOfMemoryError
+      - TZ=Europe/Brussels
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8080/api/v1/info/status >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 120s
+      start_interval: 5s
+
+volumes:
+  stirling_configs:
